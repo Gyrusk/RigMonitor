@@ -1,0 +1,28 @@
+name: rig_monitor
+description: "Live PC hardware monitor on your phone, over local Wi-Fi."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  basic_utils: ^5.8.2
+  crypto: ^3.0.7
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter.ttf
+  assets:
+    - assets/fonts/inter/OFL.txt
