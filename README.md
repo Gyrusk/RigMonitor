@@ -5,7 +5,7 @@ Your Android phone as a live temperature and performance monitor for your Window
 One Flutter codebase builds two apps:
 
 - **Windows host** (`rig_monitor.exe`) reads the sensors once a second and serves them over TLS on port 37270. It also answers discovery requests on UDP 37271.
-- **Android monitor** pairs with the PC and shows CPU and GPU temperature ring gauges, load, fan, VRAM, RAM and network tiles, per-thread load, a two-minute history graph, and temperature alerts. It keeps the screen on while monitoring and asks for the display's fastest refresh rate (120 Hz).
+- **Android monitor** pairs with the PC and shows large CPU and GPU temperatures over thermal scales (limit and session peak marked), load, clock, power, hot spot, memory, per-thread load, network, a two-minute history graph, and temperature alerts. In landscape it runs full screen, edge to edge under the punch-hole. It keeps the screen on while monitoring and asks for the display's fastest refresh rate (120 Hz); some OxygenOS/ColorOS phones still pace idle apps at 60 Hz unless the system refresh rate is set to High.
 
 ## Sensor sources (Windows)
 

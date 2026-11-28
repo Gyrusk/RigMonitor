@@ -26,13 +26,19 @@ class _SettingsPageState extends State<SettingsPage> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Rig.raised,
-        title: Text('Forget ${store.host?.name ?? 'this PC'}?'),
-        content: const Text('The phone stops monitoring and the PC removes this pairing. You can pair again with a new code.'),
+        title: Text('Forget ${store.host?.name ?? 'this PC'}?', style: Rig.figure(20, weight: FontWeight.w600)),
+        content: Text(
+          'The phone stops monitoring and the PC removes this pairing. You can pair again with a new code.',
+          style: Rig.caption(Rig.mute, 15).copyWith(height: 1.45),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Rig.hot, minimumSize: const Size(0, 44)),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Rig.ink),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Rig.hot),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Forget PC'),
           ),
@@ -48,71 +54,127 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final host = store.host;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Rig.carbon,
-        surfaceTintColor: Colors.transparent,
-        title: Text('ALERTS & PAIRING', style: Rig.label(Rig.ink).copyWith(fontSize: 13)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Temperature alerts', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('Red banner and a double buzz when a reading stays over its limit.', style: TextStyle(color: Rig.dim)),
-            value: _alerts.enabled,
-            onChanged: (on) => _set(_alerts.copyWith(enabled: on)),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Lock to landscape', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('Full-screen sideways dashboard for a phone stand beside the monitor.', style: TextStyle(color: Rig.dim)),
-            value: _alerts.landscape,
-            onChanged: (on) => _set(_alerts.copyWith(landscape: on)),
-          ),
-          const SizedBox(height: 18),
-          _Limit(
-            label: 'GPU LIMIT',
-            value: _alerts.gpuC,
-            enabled: _alerts.enabled,
-            onChanged: (v) => _set(_alerts.copyWith(gpuC: v)),
-          ),
-          const SizedBox(height: 18),
-          _Limit(
-            label: 'CPU LIMIT',
-            value: _alerts.cpuC,
-            enabled: _alerts.enabled,
-            onChanged: (v) => _set(_alerts.copyWith(cpuC: v)),
-          ),
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 24),
-          Text('PAIRED PC', style: Rig.label()),
-          const SizedBox(height: 12),
-          if (host != null) ...[
-            Text(host.name.toUpperCase(), style: Rig.figure(22, weight: FontWeight.w900).copyWith(letterSpacing: 0.5)),
-            const SizedBox(height: 8),
-            _Row('ADDRESS', host.endpoint),
-            _Row('IDENTITY', RigProtocol.shortFingerprint(host.fingerprint)),
-            const SizedBox(height: 6),
-            const Text(
-              'The identity should match the one shown in Rig Monitor on the PC. The connection is encrypted and pinned to it.',
-              style: TextStyle(color: Rig.dim, height: 1.4, fontSize: 13),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(12, 8, 28, 36),
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Back',
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: const Icon(Icons.arrow_back_rounded, color: Rig.ink),
+                    ),
+                    const SizedBox(width: 4),
+                    Text('Settings', style: Rig.figure(22, weight: FontWeight.w600).copyWith(letterSpacing: -0.3)),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 20),
+                      _Toggle(
+                        title: 'Temperature alerts',
+                        body: 'A red edge and a double buzz when a reading stays over its limit.',
+                        value: _alerts.enabled,
+                        onChanged: (on) => _set(_alerts.copyWith(enabled: on)),
+                      ),
+                      _Limit(
+                        label: 'GPU limit',
+                        value: _alerts.gpuC,
+                        enabled: _alerts.enabled,
+                        onChanged: (v) => _set(_alerts.copyWith(gpuC: v)),
+                      ),
+                      _Limit(
+                        label: 'CPU limit',
+                        value: _alerts.cpuC,
+                        enabled: _alerts.enabled,
+                        onChanged: (v) => _set(_alerts.copyWith(cpuC: v)),
+                      ),
+                      const SizedBox(height: 18),
+                      _Toggle(
+                        title: 'Landscape, full screen',
+                        body: 'For a phone stand beside the monitor.',
+                        value: _alerts.landscape,
+                        onChanged: (on) => _set(_alerts.copyWith(landscape: on)),
+                      ),
+                      const SizedBox(height: 28),
+                      const Divider(),
+                      const SizedBox(height: 28),
+                      if (host != null) ...[
+                        Text(host.name, style: Rig.figure(22, weight: FontWeight.w600).copyWith(letterSpacing: -0.2)),
+                        const SizedBox(height: 14),
+                        _Row('Address', host.endpoint),
+                        _Row('Identity', RigProtocol.shortFingerprint(host.fingerprint)),
+                        const SizedBox(height: 10),
+                        Text(
+                          'The identity should match the one Rig Monitor shows on the PC. The connection is encrypted and pinned to it.',
+                          style: Rig.caption(Rig.mute, 14).copyWith(height: 1.5),
+                        ),
+                        const SizedBox(height: 18),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: Rig.hot,
+                              padding: EdgeInsets.zero,
+                              alignment: Alignment.centerLeft,
+                            ),
+                            onPressed: _forget,
+                            child: const Text('Forget this PC'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _forget,
-                icon: const Icon(Icons.link_off_rounded, color: Rig.hot),
-                label: const Text('Forget this PC'),
-              ),
-            ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
+}
+
+class _Toggle extends StatelessWidget {
+  const _Toggle({required this.title, required this.body, required this.value, required this.onChanged});
+  final String title;
+  final String body;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Rig.caption(Rig.ink, 16).copyWith(fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 3),
+                  Text(body, style: Rig.caption(Rig.mute, 14).copyWith(height: 1.4)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Switch(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Limit extends StatelessWidget {
@@ -123,28 +185,35 @@ class _Limit extends StatelessWidget {
   final ValueChanged<double> onChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+  Widget build(BuildContext context) => AnimatedOpacity(
+    duration: const Duration(milliseconds: 160),
+    opacity: enabled ? 1 : 0.4,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
         children: [
-          Text(label, style: Rig.label()),
-          const Spacer(),
-          Text('${value.round()}', style: Rig.figure(30, color: enabled ? Rig.ink : Rig.faint)),
-          Text(' °C', style: Rig.figure(14, color: Rig.hot, weight: FontWeight.w700)),
+          SizedBox(width: 84, child: Text(label, style: Rig.caption(Rig.mute, 14))),
+          Expanded(
+            child: Slider(
+              value: value,
+              min: 60,
+              max: 100,
+              divisions: 40,
+              label: '${value.round()} °C',
+              onChanged: enabled ? onChanged : null,
+            ),
+          ),
+          SizedBox(
+            width: 56,
+            child: Text(
+              '${value.round()}°',
+              textAlign: TextAlign.right,
+              style: Rig.figure(24, weight: FontWeight.w300),
+            ),
+          ),
         ],
       ),
-      Slider(
-        value: value,
-        min: 60,
-        max: 100,
-        divisions: 40,
-        label: '${value.round()} °C',
-        onChanged: enabled ? onChanged : null,
-      ),
-    ],
+    ),
   );
 }
 
@@ -158,10 +227,8 @@ class _Row extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 5),
     child: Row(
       children: [
-        SizedBox(width: 92, child: Text(label, style: Rig.label(Rig.faint))),
-        Expanded(
-          child: SelectableText(value, style: Rig.figure(14, weight: FontWeight.w600).copyWith(letterSpacing: 0.5)),
-        ),
+        SizedBox(width: 92, child: Text(label, style: Rig.caption(Rig.mute, 14))),
+        Expanded(child: SelectableText(value, style: Rig.figure(15).copyWith(letterSpacing: 0.3))),
       ],
     ),
   );

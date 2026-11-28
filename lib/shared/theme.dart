@@ -1,74 +1,73 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// "Bench" — an instrument-panel look. Carbon black, hairline rules, one volt
-/// accent for normal readings. Amber and red appear only when a reading is
-/// actually running hot, so colour always means something.
+/// "Coolant" — true black for OLED, one ice accent that means *cool*.
+/// Readings shift to amber and red only as they near their limit, so the
+/// accent quietly disappears exactly when something needs attention.
 abstract final class Rig {
-  static const carbon = Color(0xFF0A0B0D);
-  static const panel = Color(0xFF121418);
-  static const raised = Color(0xFF181B20);
-  static const rule = Color(0xFF24272E);
-  static const track = Color(0xFF1D2026);
-  static const ink = Color(0xFFECEEF1);
-  static const dim = Color(0xFF8A9099);
-  static const faint = Color(0xFF555B64);
-  static const volt = Color(0xFFD4FF3A);
-  static const warm = Color(0xFFFFB020);
-  static const hot = Color(0xFFFF4D3D);
+  static const void_ = Color(0xFF000000);
+  static const plane = Color(0xFF0C0E11);
+  static const line = Color(0xFF1B1F25);
+  static const ink = Color(0xFFF1F3F5);
+  static const mute = Color(0xFF858C96);
+  static const faint = Color(0xFF454B54);
+  static const accent = Color(0xFF8ED2FF);
+  static const warm = Color(0xFFFFB547);
+  static const hot = Color(0xFFFF5A4E);
 
   static const numerals = [FontFeature.tabularFigures()];
 
-  static TextStyle label([Color color = dim]) => TextStyle(
+  /// Small quiet text: sentence case, no tracking.
+  static TextStyle caption([Color color = mute, double size = 13]) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 11,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 1.6,
-    height: 1.2,
+    fontSize: size,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+    height: 1.25,
     color: color,
   );
 
-  static TextStyle figure(double size, {Color color = ink, FontWeight weight = FontWeight.w800}) =>
-      TextStyle(
-        fontFamily: 'Inter',
-        fontSize: size,
-        fontWeight: weight,
-        letterSpacing: -size * 0.045,
-        height: 1,
-        color: color,
-        fontFeatures: numerals,
-      );
+  static TextStyle figure(double size, {Color color = ink, FontWeight weight = FontWeight.w500}) => TextStyle(
+    fontFamily: 'Inter',
+    fontSize: size,
+    fontWeight: weight,
+    letterSpacing: -size * (weight.value <= 300 ? 0.055 : 0.02),
+    height: 1,
+    color: color,
+    fontFeatures: numerals,
+  );
 
-  /// Volt below the warning band, amber within 8 °C of the limit, red over it.
+  /// Accent below the warning band, amber within 8 °C of the limit, red over it.
   static Color heat(double? value, double limit) {
     if (value == null) return faint;
     if (value >= limit) return hot;
     if (value >= limit - 8) return warm;
-    return volt;
+    return accent;
   }
 
   static ThemeData theme() {
     const scheme = ColorScheme.dark(
-      primary: volt,
-      onPrimary: carbon,
-      secondary: volt,
-      onSecondary: carbon,
-      surface: carbon,
+      primary: accent,
+      onPrimary: void_,
+      secondary: accent,
+      onSecondary: void_,
+      surface: void_,
       onSurface: ink,
-      surfaceContainerHighest: raised,
-      outline: rule,
+      surfaceContainerHighest: plane,
+      outline: line,
       error: hot,
     );
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: 'Inter',
-      scaffoldBackgroundColor: carbon,
+      scaffoldBackgroundColor: void_,
       splashFactory: InkSparkle.splashFactory,
     );
+    final radius = BorderRadius.circular(10);
     return base.copyWith(
       textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
-      dividerTheme: const DividerThemeData(color: rule, thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(color: line, thickness: 1, space: 1),
       // No cross-fades: pages slide in opaque and cover what was there.
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
@@ -78,77 +77,67 @@ abstract final class Rig {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: volt,
-          foregroundColor: carbon,
-          disabledBackgroundColor: raised,
-          minimumSize: const Size(0, 52),
+          backgroundColor: accent,
+          foregroundColor: void_,
+          disabledBackgroundColor: plane,
+          minimumSize: const Size(0, 50),
           padding: const EdgeInsets.symmetric(horizontal: 22),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-            letterSpacing: 0.2,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
-          side: const BorderSide(color: rule, width: 1.5),
-          minimumSize: const Size(0, 48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700),
+          side: const BorderSide(color: line, width: 1.2),
+          minimumSize: const Size(0, 46),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: volt,
-          textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700),
+          foregroundColor: accent,
+          minimumSize: const Size(0, 44),
+          textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: panel,
-        labelStyle: label(),
-        floatingLabelStyle: label(volt),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: rule),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: rule, width: 1.5),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: volt, width: 2),
-        ),
+        filled: false,
+        labelStyle: caption(),
+        floatingLabelStyle: caption(accent),
+        hintStyle: caption(faint, 15),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: const UnderlineInputBorder(borderSide: BorderSide(color: line)),
+        enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: line, width: 1.2)),
+        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: accent, width: 1.6)),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: volt,
-        inactiveTrackColor: track,
-        thumbColor: volt,
-        overlayColor: Color(0x22D4FF3A),
-        trackHeight: 4,
+        activeTrackColor: accent,
+        inactiveTrackColor: line,
+        thumbColor: ink,
+        overlayColor: Color(0x228ED2FF),
+        trackHeight: 2,
+        thumbShape: RoundSliderThumbShape(enabledThumbRadius: 8, elevation: 0, pressedElevation: 0),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? carbon : dim,
+          (s) => s.contains(WidgetState.selected) ? void_ : mute,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? volt : track,
+          (s) => s.contains(WidgetState.selected) ? accent : line,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: volt,
-        linearTrackColor: track,
-      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: accent, linearTrackColor: line),
       snackBarTheme: const SnackBarThemeData(
-        backgroundColor: raised,
+        backgroundColor: plane,
         contentTextStyle: TextStyle(fontFamily: 'Inter', color: ink),
         behavior: SnackBarBehavior.floating,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: plane,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
@@ -156,7 +145,7 @@ abstract final class Rig {
   static const overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: carbon,
+    systemNavigationBarColor: void_,
     systemNavigationBarIconBrightness: Brightness.light,
   );
 }
@@ -165,7 +154,7 @@ class _SlideTransitions extends PageTransitionsBuilder {
   const _SlideTransitions();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 260);
+  Duration get transitionDuration => const Duration(milliseconds: 220);
 
   @override
   Widget buildTransitions<T>(
@@ -182,12 +171,12 @@ class _SlideTransitions extends PageTransitionsBuilder {
     );
     final behind = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutQuart);
     return SlideTransition(
-      position: Tween(begin: Offset.zero, end: const Offset(-0.22, 0)).animate(behind),
+      position: Tween(begin: Offset.zero, end: const Offset(-0.2, 0)).animate(behind),
       child: SlideTransition(
         position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(enter),
         child: DecoratedBox(
           // Opaque backing so nothing behind shows through mid-slide.
-          decoration: const BoxDecoration(color: Rig.carbon),
+          decoration: const BoxDecoration(color: Rig.void_),
           child: child,
         ),
       ),

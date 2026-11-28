@@ -1,12 +1,14 @@
-# Draws the Rig Monitor icon (carbon tile, volt gauge arc, red limit notch)
-# and writes Android launcher mipmaps, adaptive-icon layers and the Windows .ico.
+# Draws the Rig Monitor icon ("Coolant": black tile, an open 270° dial whose
+# ice arc stops a little past half) and writes Android launcher mipmaps,
+# adaptive-icon layers and the Windows .ico. Matches MarkPainter in
+# lib/shared/brand.dart.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path $PSScriptRoot -Parent
-$carbon = [System.Drawing.Color]::FromArgb(255, 10, 11, 13)
-$track = [System.Drawing.Color]::FromArgb(255, 36, 39, 46)
-$volt = [System.Drawing.Color]::FromArgb(255, 212, 255, 58)
-$hot = [System.Drawing.Color]::FromArgb(255, 255, 77, 61)
+$tileTop = [System.Drawing.Color]::FromArgb(255, 20, 23, 28)
+$tileBottom = [System.Drawing.Color]::FromArgb(255, 0, 0, 0)
+$track = [System.Drawing.Color]::FromArgb(255, 42, 48, 56)
+$accent = [System.Drawing.Color]::FromArgb(255, 142, 210, 255)
 
 function New-Glyph([int]$size, [double]$scale, [bool]$tile) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size
@@ -23,26 +25,23 @@ function New-Glyph([int]$size, [double]$scale, [bool]$tile) {
         $path.AddArc($size - $d, $size - $d, $d, $d, 0, 90)
         $path.AddArc(0, $size - $d, $d, $d, 90, 90)
         $path.CloseFigure()
-        $g.FillPath((New-Object System.Drawing.SolidBrush $carbon), $path)
+        $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.PointF 0, 0), (New-Object System.Drawing.PointF 0, $size), $tileTop, $tileBottom
+        $g.FillPath($brush, $path)
+        # Hairline rim so the tile reads on black wallpapers.
+        $rim = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(40, 255, 255, 255)), ([single][Math]::Max(1, $size / 256))
+        $g.DrawPath($rim, $path)
     }
     $c = $size / 2.0
-    $radius = $size * 0.30 * $scale
-    $stroke = $size * 0.105 * $scale
-    $rect = New-Object System.Drawing.RectangleF ([single]($c - $radius)), ([single]($c - $radius)), ([single]($radius * 2)), ([single]($radius * 2))
+    $radius = $size * 0.27 * $scale
+    $stroke = $size * 0.075 * $scale
+    # The open gap at the bottom makes a centred dial look high; drop it a touch.
+    $cy = $c + $radius * 0.14
+    $rect = New-Object System.Drawing.RectangleF ([single]($c - $radius)), ([single]($cy - $radius)), ([single]($radius * 2)), ([single]($radius * 2))
     $pen = New-Object System.Drawing.Pen $track, ([single]$stroke)
     $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
     $g.DrawArc($pen, $rect, 135, 270)
-    $pen.Color = $volt
-    $g.DrawArc($pen, $rect, 135, 190)
-    # Limit notch near the end of the dial.
-    $a = (135 + 232) * [Math]::PI / 180
-    $notch = New-Object System.Drawing.Pen $hot, ([single]($stroke * 0.32))
-    $notch.StartCap = 'Round'; $notch.EndCap = 'Round'
-    $in = $radius - $stroke * 0.85; $out = $radius + $stroke * 0.85
-    $g.DrawLine($notch, [single]($c + [Math]::Cos($a) * $in), [single]($c + [Math]::Sin($a) * $in), [single]($c + [Math]::Cos($a) * $out), [single]($c + [Math]::Sin($a) * $out))
-    # Hub dot.
-    $dot = $size * 0.075 * $scale
-    $g.FillEllipse((New-Object System.Drawing.SolidBrush $volt), [single]($c - $dot), [single]($c - $dot), [single]($dot * 2), [single]($dot * 2))
+    $pen.Color = $accent
+    $g.DrawArc($pen, $rect, 135, [single](270 * 0.62))
     $g.Dispose()
     return $bmp
 }
@@ -74,7 +73,7 @@ New-Item -ItemType Directory -Force $values | Out-Null
 $colors = @'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0A0B0D</color>
+    <color name="ic_launcher_background">#000000</color>
 </resources>
 '@
 [IO.File]::WriteAllText((Join-Path $values 'ic_launcher_background.xml'), $colors, (New-Object Text.UTF8Encoding $false))
